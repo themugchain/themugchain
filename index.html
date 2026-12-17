@@ -151,22 +151,11 @@
   </div>
 
   <div id="ledgerSection" class="section">
-    <div id="tableContainer">
-      <table class="excel-table">
-        <thead><tr><th>MUGID#</th><th>Geographical origin</th><th>Historical provenance</th><th>First owner</th><th>Image link</th></tr></thead>
-        <tbody><!-- loaded by JS --></tbody>
-      </table>
-    </div>
+    <p>Coming soon!</p>
   </div>
 
   <div id="certificationSection" class="section">
-    <div id="certificationContent">
-      <p><a href="https://goblinfab.com/products/get-any-mug-on-the-mug-chain" target="_blank">Go get your mug certified!</a></p>
-      <p><a href="https://goblinfab.com/products/awesome-coffee-mug-for-making-me-back-my-money-11oz" target="_blank">Promo! Buy a mug and get the certification for free!</a></p>
-      <p>How you do it: Click the link, fill out the form with the geographical origin of the cup (Where is it now), the historical provenance (Is it for example your favorite coffee mug or maybe a special mug your granddad used?), put in the current owner or leave blank for maximum anonymity, upload a picture of the mug. Now pay a small handling fee and you are done!</p>
-      <p>Your mug will be added to the mug ledger and your picture to the mug chain on Instagram PLUS you will receive a beautiful, digital certificate proving that you are the proud owner of the digital version of your mug!</p>
-      
-    </div>
+    <p>Coming soon!</p>
   </div>
 
   <div id="newsletterSection" class="section">
@@ -180,9 +169,6 @@ A: Yes! You will receive either a digital certificate you can print yourselves +
 
 Q: How do I even get started?
 A: Go to the certification shop and fill out the form, send in a picture of your mug and you are go.
-
-Q: Would you recommend a good starter mug?
-A: Absolutely, head on over to <a href="https://www.instagram.com/goblinfab/" target="_blank">@goblinfab</a>, that guy could seriously use some cash.
 
 Q: Is this a great gift?
 A: Yes! Giving a mug is fine, but giving a mug that is already on the mug chain is much better. You can also snap a picture of a friend or loved ones mug without them knowing, get it on the mug chain and then gift them the certificate. Imagine their surprise!
@@ -214,7 +200,6 @@ A: Well, if you know the egg is round you might not balance it. Fortunately for 
   </div>
 
   <script>
-    const ledgerCsvPath = './folder/mugledger.csv';
     const sections = {
       home: document.getElementById('homeSection'),
       ledger: document.getElementById('ledgerSection'),
@@ -232,7 +217,6 @@ A: Well, if you know the egg is round you might not balance it. Fortunately for 
     function showSection(name) {
       Object.values(sections).forEach(sec => sec.style.display = 'none');
       sections[name].style.display = 'flex';
-      if (name === 'ledger') loadLedger();
     }
     document.getElementById('navHome').addEventListener('click', () => { showSection('home'); history.replaceState(null, '', '#homeSection'); });
     document.getElementById('navLedger').addEventListener('click', () => { showSection('ledger'); history.replaceState(null, '', '#ledgerSection'); });
@@ -247,26 +231,6 @@ A: Well, if you know the egg is round you might not balance it. Fortunately for 
       showSection(hashMap[location.hash]);
     } else {
       showSection('home');
-    }
-    function loadLedger() {
-      fetch(ledgerCsvPath)
-        .then(res => res.text())
-        .then(text => {
-          const rows = text.trim().split(/\r?\n/);
-          const data = rows.map(r => r.split(';'));
-          const tbody = document.querySelector('#ledgerSection .excel-table tbody');
-          tbody.innerHTML = '';
-          data.forEach(row => {
-            const tr = document.createElement('tr');
-            ['MUGID#','Geographical origin','Historical provenance','First owner','Image link'].forEach((header,j) => {
-              const td=document.createElement('td');const cell=row[j]||'';
-              if(header==='Image link'&&cell){const a=document.createElement('a');a.href=cell;a.textContent=cell;a.target='_blank';td.appendChild(a);}else td.textContent=cell;
-              tr.appendChild(td);
-            });
-            tbody.appendChild(tr);
-          });
-        })
-        .catch(err=>console.error('Failed to load ledger:',err));
     }
   </script>
 </body>
