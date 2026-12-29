@@ -1,119 +1,63 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Retro Front Page</title>
+  <title>The Mug Chain</title>
+  <meta name="referrer" content="no-referrer">
   <style>
-    html { overflow-y: scroll; }
-    body {
-      background: #f0f0f0;
-      font-family: 'Courier New', monospace;
-      margin: 0; padding: 0;
-      display: flex; flex-direction: column; min-height: 100vh;
-    }
-    nav {
-      background: #d3d3d4;
-      padding: 10px;
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
-    }
-    nav a {
-      margin: 5px 10px;
-      color: black;
-      text-decoration: none;
-      font-weight: bold;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .section {
-      display: none;
-      flex: 1;
-      padding: 20px;
-    }
-    #homeSection, #faqSection {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      text-align: left;
-    }
-    #homeContent, #faqContent {
-      max-width: 800px;
-      white-space: pre-line;
-      line-height: 1.5;
-      margin: auto;
-    }
-    #ledgerSection {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-    #tableContainer {
-      width: 100%;
-      display: flex;
-      justify-content: center;
-      overflow-x: auto;
-    }
-    .excel-table {
-      border-collapse: collapse;
-      box-shadow: 0 0 5px rgba(0,0,0,0.1);
-      background: #fff;
-      margin: 0;
-      width: 100%;
-      min-width: 600px;
-    }
-    .excel-table th, .excel-table td {
-      border: 1px solid #ccc;
-      padding: 6px 12px;
-      text-align: left;
-    }
-    .excel-table th {
-      background: #d3d3d3;
-      text-align: center;
-      font-weight: bold;
-    }
-    .excel-table a {
-      color: blue;
-      text-decoration: underline;
-      font-family: inherit;
-    }
-    #certificationSection {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: left;
-    }
-    #certificationContent {
-      max-width: 800px;
-      white-space: pre-line;
-      line-height: 1.5;
-      margin: 0 auto;
-      text-align: left;
-    }
-    #newsletterSection {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-    }
-    @media (max-width: 768px) {
-      #tableContainer { justify-content: flex-start; }
-      .section { padding: 10px; }
-      nav a { margin: 5px 8px; font-size: 0.9em; }
-      #homeContent, #faqContent, #certificationContent { max-width: 100%; padding: 0 10px; }
-      .excel-table { min-width: 100%; }
-    }
-  </style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{color-scheme:light;--ink:#191919;--paper:#fff;--link:#132e91}
+body{margin:0;color:var(--ink);background:#f0f0f0;font:1rem/1.5 "Courier New",monospace}
+nav{display:flex;justify-content:center;flex-wrap:wrap;gap:.45rem 1.25rem;background:#d3d3d4;padding:.9rem 1rem;border-bottom:1px solid #aaa}
+nav a{font-weight:bold;text-decoration:none;color:#181818}
+nav a[aria-current],nav a:hover{text-decoration:underline;text-underline-offset:4px}
+.section{padding:1.75rem 1.15rem 4rem}
+main,#homeContent,#faqContent{max-width:50rem;margin:auto;overflow-wrap:anywhere}
+#homeContent,#faqContent,.story{white-space:pre-line}
+h1,h2,p{margin:0 0 1rem}h1{font-size:clamp(1.6rem,4vw,2rem);line-height:1.2;letter-spacing:-.04em}h2{font-size:1.25rem}
+a{color:var(--link);text-underline-offset:2px}
+:focus-visible{outline:3px solid #3151ba;outline-offset:3px}
+form,.paper{border:1px solid #777;background:var(--paper);padding:clamp(1rem,3vw,1.65rem);box-shadow:3px 3px #ccc;margin:1.25rem 0 1.6rem}
+label{display:block;font-weight:bold;margin:1.25rem 0 .25rem}
+label:first-child{margin-top:0}
+small{display:block;font-size:.9rem;color:#484848;margin-bottom:.35rem}
+input,textarea,button{font:inherit;border:1px solid #555;border-radius:0;color:inherit;padding:.6rem .7rem;max-width:100%;min-width:0}
+input,textarea{width:100%;background:#fafafa}textarea{resize:vertical;display:block}
+input[type=file]{font-size:.875rem}
+button{background:#e2e2e2;cursor:pointer;box-shadow:2px 2px #555;font-weight:bold}
+button:hover{background:#c9c9c9}button:active{box-shadow:none;transform:translate(1px,1px)}
+button:disabled{opacity:.6;cursor:progress}
+.primary{color:white;background:#202020}.primary:hover{background:#3e3e3e}
+.consent{display:flex;align-items:flex-start;gap:.75rem;font-weight:normal;font-size:.92rem;margin-bottom:1rem}
+input[type=checkbox]{width:1.25rem;height:1.25rem;flex:none;margin:.1rem 0}
+#preview{max-width:100%;max-height:14rem;margin:1rem auto 0}
+#notice:empty{display:none}#notice{margin:1rem 0 0;color:#912318}
+.heading,.line{display:flex;gap:.75rem;align-items:center}.spread,.heading{justify-content:space-between;flex-wrap:wrap}.heading h1{margin:0}
+#search label{margin-bottom:.55rem}
+#rows article{padding:1rem 0;border-top:1px solid #999;display:grid;grid-template-columns:6.25rem 1fr;gap:1rem;align-items:center}
+#rows img{width:100%;aspect-ratio:1;object-fit:contain;background:white}
+#rows h2,#rows p{margin:0 0 .25rem}#rows h2{font-size:1.1rem}
+#rows article div{min-width:0}
+#detail .line{flex-wrap:wrap;margin-top:1rem}
+.document{border:4px double;padding:clamp(1rem,4vw,2.4rem);text-align:center}
+.document header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.8rem;border-bottom:1px solid;padding-bottom:.8rem;gap:.75rem;font-weight:bold;text-transform:uppercase;letter-spacing:.04em}
+.document img{display:block;width:100%;max-height:19rem;object-fit:contain;margin:1.25rem auto}
+.document dl{text-align:left;margin:1rem 0;border-block:1px solid;padding-block:1rem}
+dt{font-weight:bold}dd{margin:0 0 .8rem;white-space:pre-line}dd:last-child{margin-bottom:0}
+.document footer{font-size:.875rem}
+@media(max-width:550px){nav{gap:.65rem 1rem;font-size:.91rem}.section{padding:1.25rem 1rem 3rem}#rows article{grid-template-columns:4.7rem 1fr;gap:.7rem}.document header{font-size:.85rem}#search button{padding-inline:.4rem}}
+@media print{body{background:white;color:black;font-size:11pt}nav,.noprint{display:none!important}.section{padding:0}.document{margin:0;box-shadow:none;padding:1.3rem;break-inside:avoid}.document img{max-height:55mm}.document header{margin-bottom:1rem}.document footer{font-size:10pt}a{color:inherit}}
+</style>
 </head>
 <body>
   <nav>
-    <a id="navHome">Ceramic white paper</a>
-    <a id="navLedger">Mug ledger</a>
-    <a id="navCertification">Certification shop</a>
-    <a id="navNewsletter">Newsletter</a>
-    <a id="navFaq">FAQ</a>
+    <a href="#homeSection" id="navHome">Ceramic white paper</a>
+    <a href="#ledgerSection" id="navLedger">Mug ledger</a>
+    <a href="#certificationSection" id="navCertification">Certification shop</a>
+    <a href="#newsletterSection" id="navNewsletter">Newsletter</a>
+    <a href="#faqSection" id="navFaq">FAQ</a>
   </nav>
 
   <div id="homeSection" class="section">
@@ -150,31 +94,58 @@
     </div>
   </div>
 
-  <div id="ledgerSection" class="section">
+<div id="ledgerSection" class="section" hidden>
+  <main>
+    <div class="heading"><h1>Mug ledger</h1><a href="#certificationSection">Register a mug</a></div>
+    <form id="search" role="search"><label for="query">Look up a mug by number, name, place or owner</label>
+    <div class="line"><input type="search" id="query" maxlength="80" placeholder="Mug number or search term"><button>Search</button></div></form>
+    <div id="rows" aria-live="polite"></div>
+    <div class="line spread"><button id="prev" hidden>Previous page</button><button id="next" hidden>Next page</button></div>
+  </main>
+</div>
+<div id="certificationSection" class="section" hidden>
+  <main>
+    <h1>Certification shop</h1>
+    <p>Please leave your mug exactly where it is! A photograph will do.</p>
+    <form id="apply">
+      <label for="mug">What do you call this mug?</label>
+      <input id="mug" required maxlength="80">
+      <label for="place">Geographical origin</label><small>Where is the mug now? A town or country is plenty.</small>
+      <input id="place" required maxlength="80">
+      <label for="history">Historical provenance</label><small>How did you come by it? What has happened to it since?</small>
+      <textarea id="history" rows="5" required maxlength="650"></textarea>
+      <label for="alias">First owner (optional)</label><small>A nickname will do. Leave this blank to be listed as Anonymous.</small>
+      <input id="alias" maxlength="60" autocomplete="off">
+      <label for="file">Photographic evidence</label><small>One photo of the mug, please. Leave people, addresses and private details out of the picture.</small>
+      <input id="file" type="file" accept="image/jpeg,image/png,image/webp" required>
+      <img id="preview" alt="Photo for the ledger" hidden>
+      <div hidden><input id="website" tabindex="-1" autocomplete="off"></div>
+      <label class="consent"><input type="checkbox" required id="consent">I have permission to share this photo and description. I understand they will be stored for review and published in the ledger and on the certificate if approved.</label>
+      <p>There is no payment at this desk. Keep the link you get after submitting so you can check the decision and print your certificate.</p>
+      <button id="submit" class="primary">Submit my mug for review</button>
+      <p role="status" id="notice"></p>
+    </form>
+    <div id="saved"></div>
+  </main>
+</div>
+<div id="record" class="section" hidden><main id="detail" aria-live="polite"></main></div>
+  <div id="newsletterSection" class="section" hidden>
     <p>Coming soon!</p>
   </div>
 
-  <div id="certificationSection" class="section">
-    <p>Coming soon!</p>
-  </div>
-
-  <div id="newsletterSection" class="section">
-    <p>Coming soon!</p>
-  </div>
-
-  <div id="faqSection" class="section">
+  <div id="faqSection" class="section" hidden>
     <div id="faqContent">
 Q: Is this a real thing?
-A: Yes! You will receive either a digital certificate you can print yourselves + have your mug featured on the mug chain or you can order a very fancy paper certificate!
+A: Yes! Once your mug is approved it gets a number in the mug ledger and a certificate of certification. You can print it yourself on as fancy a piece of paper as you like!
 
 Q: How do I even get started?
-A: Go to the certification shop and fill out the form, send in a picture of your mug and you are go.
+A: Fill out the form in the <a href="#certificationSection">certification shop</a> and include a picture of your mug. Keep the link you get back! It will take you to your certificate once the mug is approved.
 
 Q: Is this a great gift?
 A: Yes! Giving a mug is fine, but giving a mug that is already on the mug chain is much better. You can also snap a picture of a friend or loved ones mug without them knowing, get it on the mug chain and then gift them the certificate. Imagine their surprise!
 
 Q: How is the mug chain stored?
-A: An excellent question. We provide triple security; first the ledger is copied to this very website. Second the actual ledger is kept safe and sound on a flash drive inside a mug! The very definition of cold storage! And third we store the images on Instagram for all potential buyers to see!
+A: The entries and photographs are kept in a database. You can look up an approved mug in the <a href="#ledgerSection">mug ledger</a> by its number. You can also keep a copy of your certificate on a flash drive inside a mug! The very definition of cold storage!
 
 Q: Who owns the digital mug?
 A: Who runs the world?
@@ -183,7 +154,7 @@ Q: Who is the normal mug chainiac?
 A: Glad you asked. Old European Royalty mainly*, but also just business savvy people looking to diversify their physical assets without divesting**.
 
 Q: Can I have my mug on the mug chain more than once?
-A: Yes! This is called fractional mugging. Imagine you buy a fresh mug and put it on the mug chain, now weeks later it has gone from a new mug to your favorite mug. You can have that be reflected on the mug chain, by buying a new certificate for the same mug while still having your old certificate be just as valid! It is still the same clump of atoms after all.
+A: Yes! This is called fractional mugging. Imagine you buy a fresh mug and put it on the mug chain, now weeks later it has gone from a new mug to your favorite mug. You can have that be reflected on the mug chain, by applying for a new certificate for the same mug while still having your old certificate be just as valid! It is still the same clump of atoms after all.
 
 Q: Who invented mugenomics?
 A: Some guy.. maybe at either Wharton, Harvard or LSE. Look it does not matter since it is a so well established part of economic theory now. You don´t remember who came up with Porters five forces anymore either.
@@ -199,39 +170,135 @@ A: Well, if you know the egg is round you might not balance it. Fortunately for 
     </div>
   </div>
 
-  <script>
-    const sections = {
-      home: document.getElementById('homeSection'),
-      ledger: document.getElementById('ledgerSection'),
-      certification: document.getElementById('certificationSection'),
-      newsletter: document.getElementById('newsletterSection'),
-      faq: document.getElementById('faqSection')
-    };
-    const hashMap = {
-      '#homeSection': 'home',
-      '#ledgerSection': 'ledger',
-      '#certificationSection': 'certification',
-      '#newsletterSection': 'newsletter',
-      '#faqSection': 'faq'
-    };
-    function showSection(name) {
-      Object.values(sections).forEach(sec => sec.style.display = 'none');
-      sections[name].style.display = 'flex';
-    }
-    document.getElementById('navHome').addEventListener('click', () => { showSection('home'); history.replaceState(null, '', '#homeSection'); });
-    document.getElementById('navLedger').addEventListener('click', () => { showSection('ledger'); history.replaceState(null, '', '#ledgerSection'); });
-    document.getElementById('navCertification').addEventListener('click', () => { showSection('certification'); history.replaceState(null, '', '#certificationSection'); });
-    document.getElementById('navNewsletter').addEventListener('click', () => { showSection('newsletter'); history.replaceState(null, '', '#newsletterSection'); });
-    document.getElementById('navFaq').addEventListener('click', () => { showSection('faq'); history.replaceState(null, '', '#faqSection'); });
-    window.addEventListener('hashchange', () => {
-      const sectionName = hashMap[location.hash];
-      if (sectionName) showSection(sectionName);
-    });
-    if (hashMap[location.hash]) {
-      showSection(hashMap[location.hash]);
-    } else {
-      showSection('home');
-    }
-  </script>
+<script>
+'use strict';
+const API='https://themugchain-registry.workspace-755249.chatgpt.site/api/', $=s=>document.querySelector(s);
+const form=$('#apply'), file=$('#file'), send=$('#submit');
+let generation=0, photo='', serial=0, receipt='', sending=false;
+const fmt=n=>'#'+String(n).padStart(6,'0');
+const date=ms=>new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Copenhagen',dateStyle:'long'}).format(ms);
+function add(box,tag,text,attrs={}){
+ const el=document.createElement(tag);el.textContent=text;Object.assign(el,attrs);box.append(el);return el
+}
+function link(box,txt,href){return add(box,'a',txt,{href})}
+function act(box,txt,onclick){return add(box,'button',txt,{onclick,type:'button'})}
+async function request(path,data){
+ const opt={cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'};if(typeof AbortSignal.timeout==='function')opt.signal=AbortSignal.timeout(25000);
+ if(data)Object.assign(opt,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+ let r,info;
+ try{r=await fetch(API+path,opt);info=await r.json()}catch{throw Error('Could not reach the registry. Please try again.')}
+ if(!r.ok)throw Error(info.error||'Please try again.');return info;
+}
+function saved(){
+ const box=$('#saved');box.replaceChildren();
+ try{const id=localStorage.getItem('last-mug');if(id&&/^[a-f0-9-]{36}$/.test(id))link(box,'Check my last submission on this device','#receipt/'+id)}catch{}
+}
+function copy(box,url){
+ add(box,'p',url);const b=act(box,'Copy link',async()=>{try{await navigator.clipboard.writeText(url);b.textContent='Copied!'}catch{b.textContent='Select the link above to copy it'}})
+}
+async function ledger(token){
+ const params=new URLSearchParams(location.hash.split('?')[1]||''),q=(params.get('q')||'').slice(0,80),before=params.get('before'),rows=$('#rows');
+ $('#query').value=q;$('#prev').hidden=$('#next').hidden=true;
+ rows.textContent='Opening the ledger…';
+ const dest='#ledgerSection?q='+encodeURIComponent(q);
+ const res=await request('ledger?q='+encodeURIComponent(q)+(before?'&before='+encodeURIComponent(before):''));
+ if(token!==generation)return;
+ rows.replaceChildren();
+ if(!res.items.length){
+  add(rows,'p',q||before?'No mugs found.':'There are currently no mugs on the mug chain!');
+  link(rows,q||before?'Show the whole ledger':'Submit the first mug',q||before?'#ledgerSection':'#certificationSection')
+ }
+ for(const v of res.items){
+  const row=add(rows,'article','');add(row,'img','',{src:API+'photo/'+v.number,alt:v.name,loading:'lazy'});
+  const info=add(row,'div','');link(add(info,'h2',''),fmt(v.number)+' · '+v.name,'#mug/'+v.number);
+  add(info,'p',v.origin+' · '+(v.owner||'Anonymous'));add(info,'small','Certified '+date(v.certified));
+ }
+ if(before){$('#prev').hidden=false;$('#prev').onclick=()=>go(dest);$('#prev').textContent='First page'}
+ if(res.more){$('#next').hidden=false;$('#next').onclick=()=>go(dest+'&before='+res.items.at(-1).number)}
+}
+function certificate(box,v){
+ const url='https://themugchain.com/#mug/'+v.number;
+ const page=add(box,'article','',{className:'paper document'});
+ const h=add(page,'header','');add(h,'span','The Mug Chain');add(h,'span','Mug '+fmt(v.number));
+ add(page,'h1','Certificate of Certification');
+ add(page,'p','This is to certify that the mug known as');
+ add(page,'h2',v.name);add(page,'img','',{src:API+'photo/'+v.number,alt:v.name});
+ add(page,'p','has been on the mug chain since '+date(v.certified)+'!');
+ const list=add(page,'dl','');
+ for(const [key,val] of [['Geographical origin',v.origin],['First owner',v.owner||'Anonymous'],['Historical provenance',v.story]]){add(list,'dt',key);add(list,'dd',val)}
+ link(add(page,'footer',''),url,url);
+ const ops=add(box,'div','',{className:'noprint'});
+ act(ops,'Print or save as PDF',()=>window.print());add(ops,'p','');copy(ops,url);
+ const line=add(ops,'div','',{className:'line spread'});
+ if(v.number>1)link(line,'Previous mug '+fmt(v.number-1),'#mug/'+(v.number-1));
+ link(line,'Back to the ledger','#ledgerSection');
+}
+async function detail(token,kind,id){
+ const box=$('#detail');box.textContent='Looking up your mug…';
+ const v=await request((kind==='receipt'?'status':'mug')+'/'+id);
+ if(token!==generation)return;
+ box.replaceChildren();
+ if(kind==='mug'){certificate(box,v);return}
+ if(v.number){location.replace('#mug/'+v.number);return}
+ const note=add(box,'article','',{className:'paper'});
+ add(note,'h1','Your mug is waiting for review!');
+ add(note,'p','Keep this link. Once the mug has been approved, the very same link will open its certificate. Until then your submission stays out of the public ledger.');
+ copy(note,location.href);add(note,'p','');act(note,'Check again',route);link(box,'Open the mug ledger','#ledgerSection')
+}
+function go(hash){if(location.hash===hash)route();else location.hash=hash}
+async function route(){
+ const token=++generation,hash=location.hash.split('?')[0],match=hash.match(/^#(mug|receipt)\/([a-z0-9-]{1,48})$/);
+ const id=match?'record':Array.from(document.querySelectorAll('.section')).some(s=>'#'+s.id===hash&&s.id!=='record')?hash.slice(1):'homeSection';
+ for(const section of document.querySelectorAll('.section'))section.hidden=section.id!==id;
+ for(const a of document.querySelectorAll('nav a')){
+  if(a.hash==='#'+(match?match[1]==='mug'?'ledgerSection':'certificationSection':id))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')
+ }
+ window.scrollTo(0,0);
+ try{
+  if(match)await detail(token,match[1],match[2]);
+  if(id==='ledgerSection')await ledger(token);
+  if(id==='certificationSection')saved();
+ }catch(e){if(token!==generation)return;
+ const box=$(match?'#detail':'#rows');box.textContent=e.message;add(box,'p','');act(box,'Try again',route);add(box,'p','');link(box,'Mug ledger','#ledgerSection')}
+}
+$('#search').onsubmit=e=>{e.preventDefault();go('#ledgerSection?q='+encodeURIComponent($('#query').value.trim()))};
+file.onchange=async()=>{
+ const s=++serial,f=file.files[0];photo='';$('#preview').hidden=true;$('#notice').textContent='';if(!f)return;
+ send.disabled=true;
+ try{
+  if(!['image/jpeg','image/webp','image/png'].includes(f.type)||f.size>16*1024*1024)throw Error();
+  const im=await createImageBitmap(f);
+  const c=document.createElement('canvas'),ctx=c.getContext('2d',{alpha:false});
+  for(let max of [1200,900,650,450]){
+   const k=Math.min(1,max/Math.max(im.width,im.height));
+   c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));
+   ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(im,0,0,c.width,c.height);
+   const img=c.toDataURL('image/jpeg',.84);
+   if(s!==serial){im.close();return}
+   if(img.length<360000){photo=img.split(',')[1];$('#preview').src=img;$('#preview').hidden=false;break}
+  }
+  im.close();if(!photo)throw Error();
+ }catch{if(s===serial){file.value='';$('#notice').textContent='Please use a JPG, PNG or WebP photo under 16 MB.'}}
+ finally{if(s===serial)send.disabled=false}
+};
+form.addEventListener('input',()=>{if(!sending)receipt=''});
+form.onsubmit=async e=>{
+ e.preventDefault();if(!photo||sending)return;
+ const notice=$('#notice');notice.textContent='';
+ const data={name:$('#mug').value.trim(),origin:$('#place').value.trim(),owner:$('#alias').value.trim(),story:$('#history').value.trim(),website:$('#website').value,consent:$('#consent').checked,photo};
+ if(!data.name||!data.origin||!data.story){notice.textContent='Please fill in the mug’s name, location and history.';return}
+ sending=true;for(const field of form.elements)field.disabled=true;send.textContent='Submitting…';const t=generation;
+ try{
+  receipt=receipt||crypto.randomUUID();
+  const result=await request('submit',{...data,receipt});
+  if(result.receipt!==receipt)throw Error('No receipt returned. Please try again.');
+  try{localStorage.setItem('last-mug',receipt)}catch{}
+  form.reset();$('#preview').hidden=true;photo='';receipt='';saved();
+  if(generation===t)go('#receipt/'+result.receipt)
+ }catch(e){notice.textContent=e.message}
+ finally{sending=false;for(const field of form.elements)field.disabled=false;send.textContent='Submit my mug for review'}
+};
+window.addEventListener('hashchange',route);route();
+</script>
 </body>
 </html>
