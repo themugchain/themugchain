@@ -41,14 +41,40 @@ input[type=checkbox]{width:1.25rem;height:1.25rem;flex:none;margin:.1rem 0}
 #rows h2,#rows p{margin:0 0 .25rem}#rows h2{font-size:1.1rem}
 #rows article div{min-width:0}
 #detail .line{flex-wrap:wrap;margin-top:1rem}
-.document{border:4px double;padding:clamp(1rem,4vw,2.4rem);text-align:center}
-.document header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.8rem;border-bottom:1px solid;padding-bottom:.8rem;gap:.75rem;font-weight:bold;text-transform:uppercase;letter-spacing:.04em}
-.document img{display:block;width:100%;max-height:19rem;object-fit:contain;margin:1.25rem auto}
-.document dl{text-align:left;margin:1rem 0;border-block:1px solid;padding-block:1rem}
-dt{font-weight:bold}dd{margin:0 0 .8rem;white-space:pre-line}dd:last-child{margin-bottom:0}
-.document footer{font-size:.875rem}
 @media(max-width:550px){nav{gap:.65rem 1rem;font-size:.91rem}.section{padding:1.25rem 1rem 3rem}#rows article{grid-template-columns:4.7rem 1fr;gap:.7rem}.document header{font-size:.85rem}#search button{padding-inline:.4rem}}
-@media print{body{background:white;color:black;font-size:11pt}nav,.noprint{display:none!important}.section{padding:0}.document{margin:0;box-shadow:none;padding:1.3rem;break-inside:avoid}.document img{max-height:55mm}.document header{margin-bottom:1rem}.document footer{font-size:10pt}a{color:inherit}}
+.document{background:#fffcf3;color:#142747;text-align:left;border:1px solid;padding:clamp(16px,4.5vw,42px);font:17px/1.45 "Courier New",monospace}
+.document header,.document footer{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;border-bottom:3px double;padding-bottom:12px;letter-spacing:.04em}
+.document h1{font:normal clamp(30px,6.6vw,64px)/1.1 "Times New Roman",serif;letter-spacing:-.05em;margin:19px 0 25px}
+.folio{display:grid;grid-template-columns:42% 1fr;border-block:1px solid}
+.folio img{width:100%;height:100%;max-height:24rem;object-fit:contain;display:block}
+.folio figure{margin:0;padding:18px 22px 18px 0;align-self:center}
+.folio dl{margin:0;border-left:1px solid;padding:18px 24px;min-width:0}
+.document dt,.document small{font:bold 12px monospace;letter-spacing:1px;color:#425675;margin-bottom:5px}
+.document dd{margin:0;white-space:pre-line}
+.document dt:not(:first-child){margin-top:16px}
+.document dd:first-of-type{font:bold 25px "Courier New",monospace}
+.provenance{padding:20px 0;border-bottom:1px solid;white-space:pre-line}
+.attestation{display:grid;grid-template-columns:1fr 180px;gap:22px;align-items:center;padding:30px 0;font-size:15px}
+.stamp{border:4px double;padding:8px;color:#a22d1e;text-align:center;transform:rotate(-7deg);font:bold 22px monospace;letter-spacing:1px}
+.stamp time{display:block;font:16px monospace}
+.document footer{border:0;border-top:3px double;padding:12px 0 0;flex-wrap:wrap}
+.document footer a{color:inherit}
+.chain-id{font:14px/1.5 monospace;letter-spacing:.03em;user-select:all;overflow-wrap:anywhere;display:block}
+.document .chain-id{font-weight:bold;font-size:15px;margin-bottom:14px}
+@media(max-width:550px){
+ .document{font-size:15px}.document header,.document footer{font-size:11px;letter-spacing:0}
+ .folio,.attestation{display:block}.folio figure{padding:14px 0}.folio img{height:auto;max-height:16rem}
+ .folio dl{border:0;border-top:1px solid;padding:14px 0}.document dd:first-of-type{font-size:21px}
+ .stamp{width:180px;margin:26px auto 0}.document .chain-id{font-size:13px}
+}
+@media print{
+ body{background:white}nav,.noprint{display:none!important}.section{padding:0}
+ .document{margin:0;box-shadow:none;padding:6mm;font-size:10pt;print-color-adjust:exact}
+ .document h1{font-size:32pt;margin:3mm 0}.folio img{max-height:55mm}.folio dl{padding:3mm}
+ .document dt:not(:first-child){margin-top:2mm}.document dd:first-of-type{font-size:14pt}
+ .provenance{padding:3mm 0}.attestation{padding:5mm 0;font-size:10pt;break-inside:avoid}
+ .document footer{font-size:9pt;break-inside:avoid}.document .chain-id{font-size:10pt;margin-bottom:3mm}
+}
 </style>
 </head>
 <body>
@@ -97,8 +123,8 @@ dt{font-weight:bold}dd{margin:0 0 .8rem;white-space:pre-line}dd:last-child{margi
 <div id="ledgerSection" class="section" hidden>
   <main>
     <div class="heading"><h1>Mug ledger</h1><a href="#certificationSection">Register a mug</a></div>
-    <form id="search" role="search"><label for="query">Look up a mug by number, name, place or owner</label>
-    <div class="line"><input type="search" id="query" maxlength="80" placeholder="Mug number or search term"><button>Search</button></div></form>
+    <form id="search" role="search"><label for="query">Look up a mug by number, ID, name, place or owner</label>
+    <div class="line"><input type="search" id="query" maxlength="80" placeholder="Mug number, ID or search term"><button>Search</button></div></form>
     <div id="rows" aria-live="polite"></div>
     <div class="line spread"><button id="prev" hidden>Previous page</button><button id="next" hidden>Next page</button></div>
   </main>
@@ -201,32 +227,50 @@ async function ledger(token){
  $('#query').value=q;$('#prev').hidden=$('#next').hidden=true;
  rows.textContent='Opening the ledger…';
  const dest='#ledgerSection?q='+encodeURIComponent(q);
- const res=await request('ledger?q='+encodeURIComponent(q)+(before?'&before='+encodeURIComponent(before):''));
+ const match=q.match(/^TMC-([0-9]{6,9})-0x[a-f0-9]{32}$/i);
+ const valid=!match||(await chainId(Number(match[1]))).toLowerCase()===q.toLowerCase();
+ const res=!valid?{items:[]}:await request('ledger?q='+encodeURIComponent(match?String(Number(match[1])):q)+(before?'&before='+encodeURIComponent(before):''));
+ if(match){res.items=res.items.filter(v=>Number(v.number)===Number(match[1]));res.more=false}
+ const ids=await Promise.all(res.items.map(v=>chainId(v.number)));
  if(token!==generation)return;
  rows.replaceChildren();
  if(!res.items.length){
   add(rows,'p',q||before?'No mugs found.':'There are currently no mugs on the mug chain!');
   link(rows,q||before?'Show the whole ledger':'Submit the first mug',q||before?'#ledgerSection':'#certificationSection')
  }
- for(const v of res.items){
+ for(const [i,v] of res.items.entries()){
   const row=add(rows,'article','');add(row,'img','',{src:API+'photo/'+v.number,alt:v.name,loading:'lazy'});
   const info=add(row,'div','');link(add(info,'h2',''),fmt(v.number)+' · '+v.name,'#mug/'+v.number);
-  add(info,'p',v.origin+' · '+(v.owner||'Anonymous'));add(info,'small','Registered '+date(v.certified));
+  add(info,'p',v.origin+' · '+(v.owner||'Anonymous'));add(info,'small','Registered '+date(v.certified));add(info,'code',ids[i],{className:'chain-id'});
  }
  if(before){$('#prev').hidden=false;$('#prev').onclick=()=>go(dest);$('#prev').textContent='First page'}
  if(res.more){$('#next').hidden=false;$('#next').onclick=()=>go(dest+'&before='+res.items.at(-1).number)}
 }
-function entry(box,v){
+// Stable public identifier. Only the canonical ledger number participates.
+async function chainId(n){
+ const bytes=new TextEncoder().encode('https://themugchain.com/#mug/'+Number(n));
+ const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
+ return 'TMC-'+fmt(n).slice(1)+'-0x'+Array.from(hash.slice(0,16),x=>x.toString(16).padStart(2,'0')).join('');
+}
+function entry(box,v,id){
  const url='https://themugchain.com/#mug/'+v.number;
  const page=add(box,'article','',{className:'paper document'});
- const h=add(page,'header','');add(h,'span','The Mug Chain');add(h,'span','Mug '+fmt(v.number));
+ const h=add(page,'header','');add(h,'strong','THE MUG CHAIN');add(h,'span','PUBLIC LEDGER / '+fmt(v.number));
  add(page,'h1','Proof of Registration');
- add(page,'p','The mug known as');
- add(page,'h2',v.name);add(page,'img','',{src:API+'photo/'+v.number,alt:v.name});
- add(page,'p','has been registered on the mug chain since '+date(v.certified)+'!');
- const list=add(page,'dl','');
- for(const [key,val] of [['Geographical origin',v.origin],['First owner',v.owner||'Anonymous'],['Historical provenance',v.story]]){add(list,'dt',key);add(list,'dd',val)}
- link(add(page,'footer',''),url,url);
+ const grid=add(page,'div','',{className:'folio'});
+ add(add(grid,'figure',''),'img','',{src:API+'photo/'+v.number,alt:v.name});
+ const list=add(grid,'dl','');
+ for(const [key,val] of [['01  NAME OF MUG',v.name],['02  GEOGRAPHICAL ORIGIN',v.origin],['03  FIRST OWNER',v.owner||'Anonymous'],['04  DATE OF REGISTRATION',date(v.certified)]]){add(list,'dt',key);add(list,'dd',val)}
+ const story=add(page,'div','',{className:'provenance'});
+ add(story,'small','05  HISTORICAL PROVENANCE');add(story,'div',v.story);
+ const bottom=add(page,'div','',{className:'attestation'});
+ const statement=add(bottom,'div','');
+ add(statement,'p','The above mug has been entered in the mug ledger under number '+fmt(v.number).slice(1)+'.');
+ add(statement,'div','The mug itself remains where it was.');
+ const stamp=add(bottom,'div','REGISTERED',{className:'stamp'});
+ add(stamp,'time',new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Copenhagen',dateStyle:'medium'}).format(v.certified).toUpperCase());
+ add(page,'small','MUG ID');add(page,'code',id,{className:'chain-id'});
+ const footer=add(page,'footer','');link(footer,url,url);add(footer,'span','1 / 1');
  const ops=add(box,'div','',{className:'noprint'});
  act(ops,'Print or save as PDF',()=>window.print());add(ops,'p','');copy(ops,url);
  const line=add(ops,'div','',{className:'line spread'});
@@ -238,7 +282,7 @@ async function detail(token,kind,id){
  const v=await request((kind==='receipt'?'status':'mug')+'/'+id);
  if(token!==generation)return;
  box.replaceChildren();
- if(kind==='mug'){entry(box,v);return}
+ if(kind==='mug'){const id=await chainId(v.number);if(token===generation)entry(box,v,id);return}
  if(v.number){location.replace('#mug/'+v.number);return}
  const note=add(box,'article','',{className:'paper'});
  add(note,'h1','Your mug is waiting for review!');
