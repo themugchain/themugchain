@@ -32,6 +32,7 @@ button:disabled{opacity:.6;cursor:progress}
 .primary{color:white;background:#202020}.primary:hover{background:#3e3e3e}
 .consent{display:flex;align-items:flex-start;gap:.75rem;font-weight:normal;font-size:.92rem;margin-bottom:1rem}
 input[type=checkbox]{width:1.25rem;height:1.25rem;flex:none;margin:.1rem 0}
+.field-label{display:flex;align-items:baseline;justify-content:space-between;gap:.6rem;flex-wrap:wrap}.field-label span{font-size:.875rem;font-weight:normal;color:#484848;white-space:nowrap;font-variant-numeric:tabular-nums}.field-label span.short{color:#912318}
 #preview{max-width:100%;max-height:14rem;margin:1rem auto 0}
 #notice:empty{display:none}#notice{margin:1rem 0 0;color:#912318}
 .heading,.line{display:flex;gap:.75rem;align-items:center}.spread,.heading{justify-content:space-between;flex-wrap:wrap}.heading h1{margin:0}
@@ -134,15 +135,15 @@ input[type=checkbox]{width:1.25rem;height:1.25rem;flex:none;margin:.1rem 0}
     <h1>Registration desk</h1>
     <p>Please leave your mug exactly where it is! A photograph will do.</p>
     <form id="apply">
-      <label for="mug">What do you call this mug?</label>
-      <input id="mug" required maxlength="80">
-      <label for="place">Geographical origin</label><small>Where is the mug now? A town or country is plenty.</small>
-      <input id="place" required maxlength="80">
-      <label for="history">Historical provenance</label><small>How did you come by it? What has happened to it since?</small>
-      <textarea id="history" rows="5" required maxlength="650"></textarea>
-      <label for="alias">First owner (optional)</label><small>A nickname will do. Leave this blank to be listed as Anonymous.</small>
-      <input id="alias" maxlength="60" autocomplete="off">
-      <label for="file">Photographic evidence</label><small>One photo of the mug, please. Leave people, addresses and private details out of the picture.</small>
+      <label class="field-label" for="mug">What do you call this mug?<span aria-hidden="true" id="mug-count">0 / 80</span></label>
+      <input id="mug" aria-describedby="mug-count" required maxlength="80">
+      <label class="field-label" for="place">Geographical origin<span aria-hidden="true" id="place-count">0 / 80</span></label><small>Where is the mug now? A town or country is plenty.</small>
+      <input id="place" aria-describedby="place-count" required maxlength="80">
+      <label class="field-label" for="history">Historical provenance<span aria-hidden="true" id="history-count">0 / 650</span></label><small>How did you come by it? What has happened to it since? <span id="story-limit">Use 20 to 650 characters.</span></small>
+      <textarea id="history" aria-describedby="story-limit history-count" minlength="20" rows="5" required maxlength="650"></textarea>
+      <label class="field-label" for="alias">First owner (optional)<span aria-hidden="true" id="alias-count">0 / 60</span></label><small>A nickname will do. Leave this blank to be listed as Anonymous.</small>
+      <input id="alias" aria-describedby="alias-count" maxlength="60" autocomplete="off">
+      <label for="file">Photographic evidence</label><small>One photo of the mug, please. JPG, PNG or WebP, up to 16 MB. Leave people, addresses and private details out of the picture.</small>
       <input id="file" type="file" accept="image/jpeg,image/png,image/webp" required>
       <img id="preview" alt="Photo for the ledger" hidden>
       <div hidden><input id="website" tabindex="-1" autocomplete="off"></div>
@@ -322,14 +323,28 @@ file.onchange=async()=>{
    if(img.length<360000){photo=img.split(',')[1];$('#preview').src=img;$('#preview').hidden=false;break}
   }
   im.close();if(!photo)throw Error();
- }catch{if(s===serial){file.value='';$('#notice').textContent='Please use a JPG, PNG or WebP photo under 16 MB.'}}
+ }catch{if(s===serial){file.value='';$('#notice').textContent='Please use a JPG, PNG or WebP photo up to 16 MB.'}}
  finally{if(s===serial)send.disabled=false}
 };
+function refreshCounts(){
+ for(const key of ['mug','place','history','alias']){
+  const input=$('#'+key), count=$('#'+key+'-count');
+  const short=key==='history'&&input.value.length>0&&input.value.trim().length<20;
+  count.textContent=input.value.length+' / '+input.maxLength;
+  count.classList.toggle('short',short);
+  if(key==='history')input.setCustomValidity(short?'Please enter at least 20 characters of historical provenance. Leading and trailing spaces do not count.':'');
+ }
+}
+form.addEventListener('input',refreshCounts);
+form.addEventListener('reset',()=>queueMicrotask(refreshCounts));
+window.addEventListener('pageshow',refreshCounts);
+refreshCounts();
 form.addEventListener('input',()=>{if(!sending)receipt=''});
 form.onsubmit=async e=>{
  e.preventDefault();if(!photo||sending)return;
  const notice=$('#notice');notice.textContent='';
  const data={name:$('#mug').value.trim(),origin:$('#place').value.trim(),owner:$('#alias').value.trim(),story:$('#history').value.trim(),website:$('#website').value,consent:$('#consent').checked,photo};
+ if(data.story.length<20){refreshCounts();$('#history').reportValidity();return}
  if(!data.name||!data.origin||!data.story){notice.textContent='Please fill in the mug’s name, location and history.';return}
  sending=true;for(const field of form.elements)field.disabled=true;send.textContent='Submitting…';const t=generation;
  try{
