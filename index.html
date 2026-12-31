@@ -435,7 +435,7 @@ A: Well, if you know the egg is round you might not balance it. Fortunately for 
 'use strict';
 const API='https://themugchain-registry.troels-f2c.workers.dev/api/', $=s=>document.querySelector(s);
 const form=$('#apply'), file=$('#file'), send=$('#submit');
-let generation=0, photo='', serial=0, receipt='', sending=false;
+let generation=0, photo='', thumbnail='', serial=0, receipt='', sending=false;
 const fmt=n=>'#'+String(n).padStart(6,'0');
 const date=ms=>new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Copenhagen',dateStyle:'long'}).format(ms);
 function add(box,tag,text,attrs={}){
@@ -458,7 +458,7 @@ function copy(box,url){
  add(box,'p',url);const b=act(box,'Copy link',async()=>{try{await navigator.clipboard.writeText(url);b.textContent='Copied!'}catch{b.textContent='Select the link above to copy it'}})
 }
 async function ledger(token){
- const params=new URLSearchParams(location.hash.split('?')[1]||''),q=(params.get('q')||'').slice(0,80),before=params.get('before'),rows=$('#rows');
+ const params=new URLSearchParams(location.hash.split('?')[1]||''),q=(params.get('q')||'').trim().slice(0,80),before=params.get('before'),rows=$('#rows');
  $('#query').value=q;$('#prev').hidden=$('#next').hidden=true;
  rows.textContent='Opening the ledger…';
  const dest='#ledgerSection?q='+encodeURIComponent(q);
@@ -474,7 +474,7 @@ async function ledger(token){
   link(rows,q||before?'Show the whole ledger':'Submit the first mug',q||before?'#ledgerSection':'#certificationSection')
  }
  for(const [i,v] of res.items.entries()){
-  const row=add(rows,'article','');add(row,'img','',{src:API+'photo/'+v.number,alt:v.name,loading:'lazy'});
+  const row=add(rows,'article','');add(row,'img','',{src:API+'thumb/'+v.number,alt:v.name,loading:'lazy',decoding:'async'});
   const info=add(row,'div','');link(add(info,'h2',''),fmt(v.number)+' · '+v.name,'#mug/'+v.number);
   add(info,'p',v.origin+' · '+(v.owner||'Anonymous'));add(info,'small','Registered '+date(v.certified));add(info,'code',ids[i],{className:'chain-id'});
  }
@@ -610,7 +610,7 @@ async function route(){
 }
 $('#search').onsubmit=e=>{e.preventDefault();go('#ledgerSection?q='+encodeURIComponent($('#query').value.trim()))};
 file.onchange=async()=>{
- const s=++serial,f=file.files[0];photo='';$('#preview').hidden=true;$('#notice').textContent='';if(!f)return;
+ const s=++serial,f=file.files[0];photo='';thumbnail='';$('#preview').hidden=true;$('#notice').textContent='';if(!f)return;
  send.disabled=true;
  try{
   if(!['image/jpeg','image/webp','image/png'].includes(f.type)||f.size>16*1024*1024)throw Error();
@@ -624,7 +624,13 @@ file.onchange=async()=>{
    ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(im,Math.floor((c.width-w)/2),Math.floor((c.height-h)/2),w,h);
    const img=c.toDataURL('image/jpeg',.84);
    if(s!==serial){im.close();return}
-   if(img.length<360000){photo=img.split(',')[1];$('#preview').src=img;$('#preview').hidden=false;break}
+   if(img.length<360000){const t=document.createElement('canvas'),scale=Math.min(1,240/Math.max(c.width,c.height));
+    t.width=Math.max(1,Math.round(c.width*scale));t.height=Math.max(1,Math.round(c.height*scale));
+    const g=t.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(c,0,0,t.width,t.height);
+    thumbnail=t.toDataURL('image/jpeg',.76).split(',')[1];
+    if(thumbnail.length>56000)thumbnail=t.toDataURL('image/jpeg',.48).split(',')[1];
+    if(thumbnail.length>56000)throw Error();
+    photo=img.split(',')[1];$('#preview').src=img;$('#preview').hidden=false;break}
   }
   im.close();if(!photo)throw Error();
  }catch{if(s===serial){file.value='';$('#notice').textContent='Please use a JPG, PNG or WebP photo up to 16 MB.'}}
@@ -670,7 +676,7 @@ form.addEventListener('input',()=>{if(!sending)receipt=''});
 form.onsubmit=async e=>{
  e.preventDefault();if(!photo||sending)return;
  const notice=$('#notice');notice.textContent='';
- const data={email:$('#mail-option').hidden?'':$('#email').value.trim(),name:$('#mug').value.trim(),origin:[$('#place').value.trim(),$('#country').value].filter(Boolean).join(', '),owner:$('#alias').value.trim(),story:$('#history').value.trim(),website:$('#website').value,consent:$('#consent').checked,instagram:$('#consent').checked,photo};
+ const data={email:$('#mail-option').hidden?'':$('#email').value.trim(),name:$('#mug').value.trim(),origin:[$('#place').value.trim(),$('#country').value].filter(Boolean).join(', '),owner:$('#alias').value.trim(),story:$('#history').value.trim(),website:$('#website').value,consent:$('#consent').checked,instagram:$('#consent').checked,photo,thumbnail};
  if(data.story.length<20){refreshCounts();$('#history').reportValidity();return}
  if(!data.name||!$('#country').value||!data.story){notice.textContent='Please fill in the mug’s name, location and history.';return}
  sending=true;for(const field of form.elements)field.disabled=true;send.textContent='Submitting…';const t=generation;
@@ -679,7 +685,7 @@ form.onsubmit=async e=>{
   const result=await request('submit',{...data,receipt});
   if(result.receipt!==receipt)throw Error('No receipt returned. Please try again.');
   try{localStorage.setItem('last-mug',receipt)}catch{}
-  form.reset();$('#preview').hidden=true;photo='';receipt='';saved();
+  form.reset();$('#preview').hidden=true;photo='';thumbnail='';receipt='';saved();
   if(generation===t)go('#receipt/'+result.receipt)
  }catch(e){notice.textContent=e.message}
  finally{sending=false;for(const field of form.elements)field.disabled=false;$('#email').disabled=$('#mail-option').hidden;send.textContent='Submit my mug for review'}
