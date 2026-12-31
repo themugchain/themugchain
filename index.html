@@ -42,40 +42,12 @@ input[type=checkbox]{width:1.25rem;height:1.25rem;flex:none;margin:.1rem 0}
 #rows h2,#rows p{margin:0 0 .25rem}#rows h2{font-size:1.1rem}
 #rows article div{min-width:0}
 #detail .line{flex-wrap:wrap;margin-top:1rem}
-@media(max-width:550px){nav{gap:.65rem 1rem;font-size:.91rem}.section{padding:1.25rem 1rem 3rem}#rows article{grid-template-columns:4.7rem 1fr;gap:.7rem}.document header{font-size:.85rem}#search button{padding-inline:.4rem}}
-.document{background:#fffcf3;color:#142747;text-align:left;border:1px solid;padding:clamp(16px,4.5vw,42px);font:17px/1.45 "Courier New",monospace}
-.document header,.document footer{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;border-bottom:3px double;padding-bottom:12px;letter-spacing:.04em}
-.document h1{font:normal clamp(30px,6.6vw,64px)/1.1 "Times New Roman",serif;letter-spacing:-.05em;margin:19px 0 25px}
-.folio{display:grid;grid-template-columns:42% 1fr;border-block:1px solid}
-.folio img{width:100%;height:100%;max-height:24rem;object-fit:contain;display:block}
-.folio figure{margin:0;padding:18px 22px 18px 0;align-self:center}
-.folio dl{margin:0;border-left:1px solid;padding:18px 24px;min-width:0}
-.document dt,.document small{font:bold 12px monospace;letter-spacing:1px;color:#425675;margin-bottom:5px}
-.document dd{margin:0;white-space:pre-line}
-.document dt:not(:first-child){margin-top:16px}
-.document dd:first-of-type{font:bold 25px "Courier New",monospace}
-.provenance{padding:20px 0;border-bottom:1px solid;white-space:pre-line}
-.attestation{display:grid;grid-template-columns:1fr 180px;gap:22px;align-items:center;padding:30px 0;font-size:15px}
-.stamp{border:4px double;padding:8px;color:#a22d1e;text-align:center;transform:rotate(-7deg);font:bold 22px monospace;letter-spacing:1px}
-.stamp time{display:block;font:16px monospace}
-.document footer{border:0;border-top:3px double;padding:12px 0 0;flex-wrap:wrap}
-.document footer a{color:inherit}
-.chain-id{font:14px/1.5 monospace;letter-spacing:.03em;user-select:all;overflow-wrap:anywhere;display:block}
-.document .chain-id{font-weight:bold;font-size:15px;margin-bottom:14px}
-@media(max-width:550px){
- .document{font-size:15px}.document header,.document footer{font-size:11px;letter-spacing:0}
- .folio,.attestation{display:block}.folio figure{padding:14px 0}.folio img{height:auto;max-height:16rem}
- .folio dl{border:0;border-top:1px solid;padding:14px 0}.document dd:first-of-type{font-size:21px}
- .stamp{width:180px;margin:26px auto 0}.document .chain-id{font-size:13px}
-}
-@media print{
- body{background:white}nav,.noprint{display:none!important}.section{padding:0}
- .document{margin:0;box-shadow:none;padding:6mm;font-size:10pt;print-color-adjust:exact}
- .document h1{font-size:32pt;margin:3mm 0}.folio img{max-height:55mm}.folio dl{padding:3mm}
- .document dt:not(:first-child){margin-top:2mm}.document dd:first-of-type{font-size:14pt}
- .provenance{padding:3mm 0}.attestation{padding:5mm 0;font-size:10pt;break-inside:avoid}
- .document footer{font-size:9pt;break-inside:avoid}.document .chain-id{font-size:10pt;margin-bottom:3mm}
-}
+@media(max-width:550px){nav{gap:.65rem 1rem;font-size:.91rem}.section{padding:1.25rem 1rem 3rem}#rows article{grid-template-columns:4.7rem 1fr;gap:.7rem}#search button{padding-inline:.4rem}}
+ .chain-id{font:14px/1.5 monospace;user-select:all;overflow-wrap:anywhere;display:block}
+.mug-data{display:grid;grid-template-columns:minmax(0,44%) minmax(0,1fr);align-items:start;gap:1.6rem;border-block:1px solid #999;padding:1.25rem 0;margin:1.15rem 0}
+.mug-data img{display:block;width:100%;max-height:27rem;object-fit:contain;background:white}
+.mug-data dl{margin:0}.mug-data dt{font-weight:bold}.mug-data dd{margin:0 0 1rem;white-space:pre-line}.mug-data dd:last-child{margin:0}
+@media(max-width:600px){.mug-data{grid-template-columns:1fr;gap:1rem}.mug-data img{max-height:22rem}}
 </style>
 </head>
 <body>
@@ -401,7 +373,7 @@ input[type=checkbox]{width:1.25rem;height:1.25rem;flex:none;margin:.1rem 0}
       <input id="alias" aria-describedby="alias-count" maxlength="60" autocomplete="off">
       <div id="mail-option" hidden>
         <label for="email">Email address (optional)</label>
-        <small id="email-note">If your mug is approved, we’ll email you its number and a link to its Proof of Registration. Your email stays out of the public ledger.</small>
+        <small id="email-note">If your mug is approved, we’ll email you two PDFs, your Proof of Registration and the Ceramic White Paper. Your email stays private.</small>
         <input type="email" id="email" aria-describedby="email-note" maxlength="254" autocomplete="email" disabled>
       </div>
       <label for="file">Photographic evidence</label><small>One photo of the mug, please. JPG, PNG or WebP, up to 16 MB. Leave people, addresses and private details out of the picture.</small>
@@ -410,7 +382,7 @@ input[type=checkbox]{width:1.25rem;height:1.25rem;flex:none;margin:.1rem 0}
       <div hidden><input id="website" tabindex="-1" autocomplete="off"></div>
       <p>Every approved mug goes in the public ledger and on Instagram at <a href="https://www.instagram.com/themugchain/" target="_blank" rel="noopener noreferrer">@themugchain</a>! We publish the photo, mug name, location, history and any owner name you give us. Your email stays private.</p>
       <label class="consent"><input type="checkbox" required id="consent">I have permission to share this photo and these details for review and publication in the ledger, on the Proof of Registration and on Instagram.</label>
-      <p>There is no payment at this desk. Keep the link you get after submitting so you can check the decision and print your Proof of Registration.</p>
+      <p>There is no payment at this desk. Save your private link after submitting! You’ll need it to download your Proof of Registration if you leave the email field blank.</p>
       <button id="submit" class="primary">Submit my mug for review</button>
       <p role="status" id="notice"></p>
     </form>
@@ -428,7 +400,7 @@ Q: Is this a real thing?
 A: Yes! Once your mug is approved it gets a number in the mug ledger and a Proof of Registration. You can print it yourself on as fancy a piece of paper as you like!
 
 Q: How do I even get started?
-A: Fill out the form at the <a href="#certificationSection">registration desk</a> and include a picture of your mug. Keep the link you get back! It will take you to your Proof of Registration once the mug is approved.
+A: Fill out the form at the <a href="#certificationSection">registration desk</a> and include a picture of your mug. Keep the link you get back private! Anyone with that link can download your Proof of Registration once your mug is approved. If you give us your email address, we’ll also send you the PDF.
 
 Q: Is this a great gift?
 A: Yes! Giving a mug is fine, but giving a mug that is already on the mug chain is much better. You can also snap a picture of a friend or loved ones mug without them knowing, get it on the mug chain and then gift them the Proof of Registration. Imagine their surprise!
@@ -516,44 +488,69 @@ async function chainId(n){
  return 'TMC-'+fmt(n).slice(1)+'-0x'+Array.from(hash.slice(0,16),x=>x.toString(16).padStart(2,'0')).join('');
 }
 function entry(box,v,id){
- const url='https://themugchain.com/#mug/'+v.number;
- const page=add(box,'article','',{className:'paper document'});
- const h=add(page,'header','');add(h,'strong','THE MUG CHAIN');add(h,'span','PUBLIC LEDGER / '+fmt(v.number));
- add(page,'h1','Proof of Registration');
- const grid=add(page,'div','',{className:'folio'});
- add(add(grid,'figure',''),'img','',{src:API+'photo/'+v.number,alt:v.name});
- const list=add(grid,'dl','');
- for(const [key,val] of [['01  NAME OF MUG',v.name],['02  GEOGRAPHICAL ORIGIN',v.origin],['03  FIRST OWNER',v.owner||'Anonymous'],['04  DATE OF REGISTRATION',date(v.certified)]]){add(list,'dt',key);add(list,'dd',val)}
- const story=add(page,'div','',{className:'provenance'});
- add(story,'small','05  HISTORICAL PROVENANCE');add(story,'div',v.story);
- const bottom=add(page,'div','',{className:'attestation'});
- const statement=add(bottom,'div','');
- add(statement,'p','The above mug has been entered in the mug ledger under number '+fmt(v.number).slice(1)+'.');
- add(statement,'div','The mug itself remains where it was.');
- const stamp=add(bottom,'div','REGISTERED',{className:'stamp'});
- add(stamp,'time',new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Copenhagen',dateStyle:'medium'}).format(v.certified).toUpperCase());
- add(page,'small','MUG ID');add(page,'code',id,{className:'chain-id'});
- const footer=add(page,'footer','');link(footer,url,url);add(footer,'span','1 / 1');
- const ops=add(box,'div','',{className:'noprint'});
- act(ops,'Print or save as PDF',()=>window.print());add(ops,'p','');copy(ops,url);
- const line=add(ops,'div','',{className:'line spread'});
- if(v.number>1)link(line,'Previous mug '+fmt(v.number-1),'#mug/'+(v.number-1));
+ add(box,'small','Mug ledger / '+fmt(v.number));
+ add(box,'h1',v.name);
+ const grid=add(box,'article','',{className:'mug-data'});
+ add(grid,'img','',{src:API+'photo/'+v.number,alt:v.name});
+ const data=add(grid,'dl','');
+ for(const [key,value] of [['Geographical origin',v.origin],['First owner',v.owner||'Anonymous'],['Registered',date(v.certified)],['Historical provenance',v.story],['Mug ID',id]]){
+  add(data,'dt',key);const dd=add(data,'dd',key==='Mug ID'?'':value);
+  if(key==='Mug ID')add(dd,'code',id,{className:'chain-id'});
+ }
+ const line=add(box,'div','',{className:'line spread'});
  link(line,'Back to the ledger','#ledgerSection');
+ if(v.number>1)link(line,'Previous mug '+fmt(v.number-1),'#mug/'+(v.number-1));
 }
+function privateProof(box,id,n){
+ const note=add(box,'article','',{className:'paper'});
+ add(note,'h1','Your mug is on the mug chain!');
+ add(note,'p','Your mug has been registered as '+fmt(n)+'.');
+ const b=act(note,'Download Proof of Registration (PDF)',async()=>{
+  b.disabled=true;msg.textContent='Preparing your PDF…';
+  try{
+   const r=await fetch(API+'proof',{method:'POST',credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},body:JSON.stringify({receipt:id})});
+   if(!r.ok||r.headers.get('content-type')!=='application/pdf')throw Error();
+   const url=URL.createObjectURL(await r.blob()),a=link(note,'Save PDF',url);
+   a.download='Proof-of-Registration-'+fmt(n).slice(1)+'.pdf';a.click();a.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),60000);msg.textContent='';
+  }catch{msg.textContent='We couldn’t retrieve the PDF. Please try again.'}
+  finally{b.disabled=false}
+ });
+ const msg=add(note,'p','');msg.setAttribute('role','status');
+ add(note,'p','Keep this page private. Anyone with this link can download your proof.');
+ link(note,'View mug '+fmt(n)+' in the public ledger','#mug/'+n);
+}
+let poll;
 async function detail(token,kind,id){
  const box=$('#detail');box.textContent='Looking up your mug…';
  const v=await request((kind==='receipt'?'status':'mug')+'/'+id);
  if(token!==generation)return;
  box.replaceChildren();
- if(kind==='mug'){const id=await chainId(v.number);if(token===generation)entry(box,v,id);return}
- if(v.number){location.replace('#mug/'+v.number);return}
+ if(kind==='mug'){const mug=await chainId(v.number);if(token===generation)entry(box,v,mug);return}
+ if(v.number){privateProof(box,id,v.number);return}
  const note=add(box,'article','',{className:'paper'});
  add(note,'h1','Your mug is waiting for review!');
- add(note,'p','Keep this link. Once the mug has been approved, the very same link will open its Proof of Registration. Until then your submission stays out of the public ledger.');
- copy(note,location.href);add(note,'p','');act(note,'Check again',route);link(box,'Open the mug ledger','#ledgerSection')
+ add(note,'p','Save this private link! Once your mug is approved, your Proof of Registration will be available to download here. Anyone with this link can download it.');
+ copy(note,location.href);
+ const status=add(note,'p','This page checks automatically.');status.setAttribute('role','status');
+ act(note,'Check again',route);link(box,'Open the mug ledger','#ledgerSection');
+ async function check(){
+  if(token!==generation)return;
+  if(!document.hidden){
+   try{
+    const next=await request('status/'+id);
+    if(token!==generation)return;
+    if(next.number){box.replaceChildren();privateProof(box,id,next.number);return}
+    status.textContent='This page checks automatically.';
+   }catch(e){if(token!==generation)return;status.textContent=e.message;if(e.message.includes('declined'))return}
+  }
+  if(token===generation)poll=setTimeout(check,15000);
+ }
+ poll=setTimeout(check,15000);
 }
 function go(hash){if(location.hash===hash)route();else location.hash=hash}
 async function route(){
+ clearTimeout(poll);
  const token=++generation,hash=location.hash.split('?')[0],match=hash.match(/^#(mug|receipt)\/([a-z0-9-]{1,48})$/);
  const id=match?'record':Array.from(document.querySelectorAll('.section')).some(s=>'#'+s.id===hash&&s.id!=='record')?hash.slice(1):'homeSection';
  for(const section of document.querySelectorAll('.section'))section.hidden=section.id!==id;
@@ -654,4 +651,3 @@ window.addEventListener('hashchange',route);route();
 </script>
 </body>
 </html>
-
