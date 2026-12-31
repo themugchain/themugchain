@@ -520,7 +520,55 @@ function privateProof(box,id,n){
  add(note,'p','Keep this page private. Anyone with this link can download your proof.');
  link(note,'View mug '+fmt(n)+' in the public ledger','#mug/'+n);
 }
-let poll;
+let stopLive=()=>{};
+function watchReview(token,id,status){
+ let socket,retry,timeout,stopped=false,attempt=0;
+ const current=()=>!stopped&&token===generation;
+ const close=()=>{
+  clearTimeout(retry);clearTimeout(timeout);
+  const old=socket;socket=null;
+  if(old){old.onopen=old.onmessage=old.onclose=old.onerror=null;old.close()}
+ };
+ const offline=()=>{close();status.textContent='Live updates paused. Use “Check again” to check your mug.'};
+ const reconnect=()=>{
+  if(!current())return;
+  close();
+  if(!navigator.onLine||attempt>=3){offline();return}
+  status.textContent='Reconnecting…';
+  retry=setTimeout(connect,[1200,4000,10000][attempt++]);
+ };
+ function connect(){
+  if(!current())return;
+  close();
+  if(!navigator.onLine||!window.WebSocket){offline();return}
+  try{
+   const ws=socket=new WebSocket(API.replace(/^https:/,'wss:')+'live',['tmc.v1','receipt.'+id]);
+   timeout=setTimeout(reconnect,12000);
+   ws.onopen=()=>{clearTimeout(timeout);status.textContent='This page will update when your mug has been reviewed.'};
+   ws.onmessage=e=>{if(current()&&e.data==='changed')route()};
+   ws.onclose=reconnect;
+   ws.onerror=()=>{};
+  }catch{offline()}
+ }
+ function resume(){if(current()&&!document.hidden&&!socket){attempt=0;connect()}}
+ function hide(){close()}
+ window.addEventListener('pagehide',hide);
+ window.addEventListener('pageshow',resume);
+ window.addEventListener('online',resume);
+ window.addEventListener('offline',offline);
+ document.addEventListener('visibilitychange',resume);
+ stopLive=()=>{
+  stopped=true;close();
+  window.removeEventListener('pagehide',hide);
+  window.removeEventListener('pageshow',resume);
+  window.removeEventListener('online',resume);
+  window.removeEventListener('offline',offline);
+  document.removeEventListener('visibilitychange',resume);
+  stopLive=()=>{};
+ };
+ connect();
+}
+
 async function detail(token,kind,id){
  const box=$('#detail');box.textContent='Looking up your mug…';
  const v=await request((kind==='receipt'?'status':'mug')+'/'+id);
@@ -532,25 +580,14 @@ async function detail(token,kind,id){
  add(note,'h1','Your mug is waiting for review!');
  add(note,'p','Save this private link! Once your mug is approved, your Proof of Registration will be available to download here. Anyone with this link can download it.');
  copy(note,location.href);
- const status=add(note,'p','This page checks automatically.');status.setAttribute('role','status');
+ const status=add(note,'p','Connecting for live updates…');status.setAttribute('role','status');
  act(note,'Check again',route);link(box,'Open the mug ledger','#ledgerSection');
- async function check(){
-  if(token!==generation)return;
-  if(!document.hidden){
-   try{
-    const next=await request('status/'+id);
-    if(token!==generation)return;
-    if(next.number){box.replaceChildren();privateProof(box,id,next.number);return}
-    status.textContent='This page checks automatically.';
-   }catch(e){if(token!==generation)return;status.textContent=e.message;if(e.message.includes('declined'))return}
-  }
-  if(token===generation)poll=setTimeout(check,15000);
- }
- poll=setTimeout(check,15000);
+ watchReview(token,id,status);
+
 }
 function go(hash){if(location.hash===hash)route();else location.hash=hash}
 async function route(){
- clearTimeout(poll);
+ stopLive();
  const token=++generation,hash=location.hash.split('?')[0],match=hash.match(/^#(mug|receipt)\/([a-z0-9-]{1,48})$/);
  const id=match?'record':Array.from(document.querySelectorAll('.section')).some(s=>'#'+s.id===hash&&s.id!=='record')?hash.slice(1):'homeSection';
  for(const section of document.querySelectorAll('.section'))section.hidden=section.id!==id;
