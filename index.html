@@ -545,8 +545,12 @@ function watchReview(token,id,status){
    const ws=socket=new WebSocket(API.replace(/^https:/,'wss:')+'live',['tmc.v1','receipt.'+id]);
    timeout=setTimeout(reconnect,12000);
    ws.onopen=()=>{clearTimeout(timeout);status.textContent='This page will update when your mug has been reviewed.'};
-   ws.onmessage=e=>{if(current()&&e.data==='changed')route()};
-   ws.onclose=reconnect;
+   ws.onmessage=e=>{if(current()&&socket===ws&&e.data==='changed')finishReview(token,id,status)};
+   ws.onclose=e=>{
+    if(!current()||socket!==ws)return;
+    if(e.code===1000&&e.reason==='Reviewed')finishReview(token,id,status);
+    else reconnect();
+   };
    ws.onerror=()=>{};
   }catch{offline()}
  }
@@ -569,12 +573,32 @@ function watchReview(token,id,status){
  connect();
 }
 
+// A decision ends the subscription, even if a status read is briefly stale.
+async function finishReview(token,id,status){
+ stopLive();
+ status.textContent='Review complete. Checking the decision…';
+ for(const delay of [0,800,2500]){
+  if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
+  if(token!==generation)return;
+  let result;
+  try{result=await request('status/'+id)}catch{continue}
+  if(token!==generation)return;
+  if(result?.rejected===true||Number.isSafeInteger(result?.number)&&result.number>0){
+   showReceipt($('#detail'),token,id,result);
+   return;
+  }
+ }
+ if(token===generation)status.textContent='We couldn’t retrieve the decision. Please use “Check again”.';
+}
 async function detail(token,kind,id){
  const box=$('#detail');box.textContent='Looking up your mug…';
  const v=await request((kind==='receipt'?'status':'mug')+'/'+id);
  if(token!==generation)return;
+ if(kind==='mug'){const mug=await chainId(v.number);if(token===generation){box.replaceChildren();entry(box,v,mug)}return}
+ showReceipt(box,token,id,v);
+}
+function showReceipt(box,token,id,v){
  box.replaceChildren();
- if(kind==='mug'){const mug=await chainId(v.number);if(token===generation)entry(box,v,mug);return}
  if(v.rejected){
   try{if(localStorage.getItem('last-mug')===id)localStorage.removeItem('last-mug')}catch{}
   const note=add(box,'article','',{className:'paper'});
@@ -588,6 +612,7 @@ async function detail(token,kind,id){
   return;
  }
  if(v.number){privateProof(box,id,v.number);return}
+ if(v.number!==null){add(box,'p','Unable to confirm the decision.');act(box,'Check again',route);return}
  const note=add(box,'article','',{className:'paper'});
  add(note,'h1','Your mug is waiting for review!');
  add(note,'p','Save this private link! Once your mug is approved, your Proof of Registration will be available to download here. Anyone with this link can download it.');
