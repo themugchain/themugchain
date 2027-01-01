@@ -597,8 +597,19 @@ async function detail(token,kind,id){
  if(kind==='mug'){const mug=await chainId(v.number);if(token===generation){box.replaceChildren();entry(box,v,mug)}return}
  showReceipt(box,token,id,v);
 }
+// Keep the last submitted address in this tab only, never in the receipt URL.
+let sentContact=null;
+try{sentContact=JSON.parse(sessionStorage.getItem('pending-mug-contact'))}catch{}
+function rememberContact(contact){
+ sentContact=contact;
+ try{
+  if(contact)sessionStorage.setItem('pending-mug-contact',JSON.stringify(contact));
+  else sessionStorage.removeItem('pending-mug-contact');
+ }catch{}
+}
 function showReceipt(box,token,id,v){
  box.replaceChildren();
+ if((v.rejected||v.number)&&sentContact?.id===id)rememberContact(null);
  if(v.rejected){
   try{if(localStorage.getItem('last-mug')===id)localStorage.removeItem('last-mug')}catch{}
   const note=add(box,'article','',{className:'paper'});
@@ -615,6 +626,10 @@ function showReceipt(box,token,id,v){
  if(v.number!==null){add(box,'p','Unable to confirm the decision.');act(box,'Check again',route);return}
  const note=add(box,'article','',{className:'paper'});
  add(note,'h1','Your mug is waiting for review!');
+ if(sentContact?.id===id&&typeof sentContact.email==='string'){
+  const line=add(note,'p',sentContact.email?'You submitted this email address for the decision: ':'You submitted without an email address. Check this page for the decision.');
+  if(sentContact.email)add(line,'strong',sentContact.email).style.overflowWrap='anywhere';
+ }
  add(note,'p','Save this private link! Once your mug is approved, your Proof of Registration will be available to download here. Anyone with this link can download it.');
  copy(note,location.href);
  const status=add(note,'p','Connecting for live updates…');status.setAttribute('role','status');
@@ -721,6 +736,7 @@ form.onsubmit=async e=>{
   receipt=receipt||crypto.randomUUID();
   const result=await request('submit',{...data,receipt});
   if(result.receipt!==receipt)throw Error('No receipt returned. Please try again.');
+  rememberContact({id:receipt,email:data.email});
   try{localStorage.setItem('last-mug',receipt)}catch{}
   form.reset();$('#preview').hidden=true;photo='';thumbnail='';receipt='';saved();
   if(generation===t)go('#receipt/'+result.receipt)
