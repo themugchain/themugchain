@@ -725,6 +725,17 @@ form.addEventListener('reset',()=>queueMicrotask(refreshCounts));
 window.addEventListener('pageshow',refreshCounts);
 refreshCounts();
 form.addEventListener('input',()=>{if(!sending)receipt=''});
+function newReceipt(){
+ const c=window.crypto;
+ if(c&&typeof c.randomUUID==='function')return c.randomUUID();
+ if(!c||typeof c.getRandomValues!=='function')throw Error('Please copy your text and open https://themugchain.com in an updated browser to submit your mug.');
+ const bytes=new Uint8Array(16);
+ c.getRandomValues(bytes);
+ bytes[6]=(bytes[6]&15)|64;
+ bytes[8]=(bytes[8]&63)|128;
+ const hex=Array.from(bytes,b=>('0'+b.toString(16)).slice(-2)).join('');
+ return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-');
+}
 form.onsubmit=async e=>{
  e.preventDefault();if(!photo||sending)return;
  const notice=$('#notice');notice.textContent='';
@@ -733,7 +744,7 @@ form.onsubmit=async e=>{
  if(!data.name||!$('#country').value||!data.story){notice.textContent='Please fill in the mug’s name, location and history.';return}
  sending=true;for(const field of form.elements)field.disabled=true;send.textContent='Submitting…';const t=generation;
  try{
-  receipt=receipt||crypto.randomUUID();
+  receipt=receipt||newReceipt();
   const result=await request('submit',{...data,receipt});
   if(result.receipt!==receipt)throw Error('No receipt returned. Please try again.');
   rememberContact({id:receipt,email:data.email});
