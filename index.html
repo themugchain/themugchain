@@ -373,7 +373,7 @@ input[type=checkbox]{width:1.25rem;height:1.25rem;flex:none;margin:.1rem 0}
       <input id="alias" aria-describedby="alias-count" maxlength="60" autocomplete="off">
       <div id="mail-option" hidden>
         <label for="email">Email address (optional)</label>
-        <small id="email-note">If your mug is approved, we’ll email you two PDFs, your Proof of Registration and the Ceramic White Paper. Your email stays private.</small>
+        <small id="email-note">We’ll email you the decision. If your mug is approved, we’ll attach your Proof of Registration and the Ceramic White Paper. Your email stays private.</small>
         <input type="email" id="email" aria-describedby="email-note" maxlength="254" autocomplete="email" disabled>
       </div>
       <label for="file">Photographic evidence</label><small>One photo of the mug, please. JPG, PNG or WebP, up to 16 MB. Leave people, addresses and private details out of the picture.</small>
@@ -575,6 +575,18 @@ async function detail(token,kind,id){
  if(token!==generation)return;
  box.replaceChildren();
  if(kind==='mug'){const mug=await chainId(v.number);if(token===generation)entry(box,v,mug);return}
+ if(v.rejected){
+  try{if(localStorage.getItem('last-mug')===id)localStorage.removeItem('last-mug')}catch{}
+  const note=add(box,'article','',{className:'paper'});
+  note.setAttribute('role','status');
+  add(note,'h1','Your mug was not registered');
+  add(note,'p','Thank you for sending us your mug! We reviewed your submission and decided not to add it to The Mug Chain.');
+  add(note,'p','We haven’t published your photo or given your mug a registration number.');
+  add(note,'p','You’re welcome to submit your mug again. Please include a clear photo of the mug and tell us a little about its history.');
+  link(note,'Submit a mug','#certificationSection');
+  link(box,'Open the mug ledger','#ledgerSection');
+  return;
+ }
  if(v.number){privateProof(box,id,v.number);return}
  const note=add(box,'article','',{className:'paper'});
  add(note,'h1','Your mug is waiting for review!');
